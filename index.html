@@ -148,9 +148,110 @@
     font-size: 18px; cursor: pointer; display: none; box-shadow: 0 4px 16px var(--shadow); z-index: 90;
   }
   #top-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* 封面：精装书，点击翻开 */
+  #cover-overlay {
+    position: fixed; inset: 0; z-index: 300; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 26px; cursor: pointer;
+    background: radial-gradient(ellipse at 50% 38%, #2b2118 0%, #171208 55%, #0d0a06 100%);
+    perspective: 1700px; transition: opacity 0.8s ease;
+  }
+  #cover-overlay.gone { opacity: 0; pointer-events: none; }
+  .book {
+    position: relative; width: min(76vw, 370px); aspect-ratio: 3 / 4.15;
+    transform-style: preserve-3d;
+    filter: drop-shadow(24px 30px 34px rgba(0,0,0,0.55));
+  }
+  .book-pages, .book-inner, .book-cover { position: absolute; inset: 0; border-radius: 4px 12px 12px 4px; }
+  .book-pages {
+    background: repeating-linear-gradient(to right, #f3ead6 0 2px, #e2d5b8 2px 3px);
+    transform: translate(7px, 3px);
+  }
+  .book-inner {
+    background: linear-gradient(105deg, #efe4cb 0%, #f8f1de 18%, #fbf6e9 100%);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; color: #4a3b26; padding: 30px;
+    box-shadow: inset 14px 0 24px rgba(120,90,40,0.22);
+  }
+  .book-inner .inner-title { font-family: Georgia, "Songti SC", "STSong", serif; font-size: 27px; letter-spacing: 3px; }
+  .book-inner .inner-sub { margin-top: 12px; color: #8a7350; font-size: 14px; letter-spacing: 2px; }
+  .book-inner .inner-author { margin-top: 34px; font-size: 14px; letter-spacing: 4px; color: #6d5836; }
+  .book-cover {
+    transform-origin: left center; transform-style: preserve-3d;
+    transition: transform 1.45s cubic-bezier(0.22, 0.68, 0.24, 1);
+  }
+  #cover-overlay.opening .book-cover { transform: rotateY(-164deg); }
+  .cover-front, .cover-back {
+    position: absolute; inset: 0; border-radius: 4px 12px 12px 4px;
+    backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden;
+  }
+  .cover-front {
+    background:
+      repeating-linear-gradient(45deg, rgba(255,255,255,0.022) 0 2px, transparent 2px 4px),
+      linear-gradient(115deg, #26503f 0%, #1c3d30 42%, #142c22 100%);
+    color: #e9d9ae; display: flex; flex-direction: column; align-items: center;
+    text-align: center; padding: 34px 30px 28px 44px;
+    box-shadow: inset 0 0 0 1px rgba(233,217,174,0.25);
+  }
+  .cover-front::before {
+    content: ""; position: absolute; inset: 14px 14px 14px 26px;
+    border: 1px solid rgba(217,190,120,0.75); border-radius: 3px 8px 8px 3px; pointer-events: none;
+  }
+  .cover-front::after {
+    content: ""; position: absolute; inset: 19px 19px 19px 31px;
+    border: 1px solid rgba(217,190,120,0.4); border-radius: 3px 7px 7px 3px; pointer-events: none;
+  }
+  .cover-spine {
+    position: absolute; left: 0; top: 0; bottom: 0; width: 17px;
+    background: linear-gradient(to right, rgba(0,0,0,0.5), rgba(255,255,255,0.10) 55%, rgba(0,0,0,0.35));
+    border-right: 1px solid rgba(217,190,120,0.35);
+  }
+  .cover-kicker { font-size: 13px; letter-spacing: 7px; color: #c9ae72; margin-top: 16px; }
+  .cover-title {
+    font-family: Georgia, "Songti SC", "STSong", serif; margin-top: 42px;
+    font-size: 41px; line-height: 1.35; letter-spacing: 2px; color: #f0dfae;
+    text-shadow: 0 1px 0 rgba(0,0,0,0.45);
+  }
+  .cover-title .small { display: block; font-size: 30px; letter-spacing: 12px; margin-top: 6px; }
+  .cover-ornament { margin-top: 30px; color: #c9ae72; font-size: 17px; letter-spacing: 10px; }
+  .cover-tagline { margin-top: 16px; font-size: 15px; letter-spacing: 5px; color: #d8c491; }
+  .cover-author { margin-top: auto; font-size: 14px; letter-spacing: 6px; color: #c9ae72; }
+  .cover-back {
+    transform: rotateY(180deg);
+    background: linear-gradient(105deg, #e7dbc0, #f4ecd7 30%, #efe3c8);
+    box-shadow: inset -14px 0 24px rgba(120,90,40,0.20);
+  }
+  .cover-hint { color: #b7a37c; font-size: 14px; letter-spacing: 4px; animation: coverPulse 2.2s ease-in-out infinite; }
+  @keyframes coverPulse { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) {
+    .book-cover { transition: none; }
+    .cover-hint { animation: none; }
+  }
 </style>
 </head>
 <body>
+<div id="cover-overlay" role="button" aria-label="打开封面">
+  <div class="book">
+    <div class="book-pages"></div>
+    <div class="book-inner">
+      <div class="inner-title">ricardo 的传记</div>
+      <div class="inner-sub">一些事，一些人。</div>
+      <div class="inner-author">熊 川 阳</div>
+    </div>
+    <div class="book-cover">
+      <div class="cover-front">
+        <div class="cover-spine"></div>
+        <div class="cover-kicker">前传 · 正史</div>
+        <div class="cover-title">ricardo<span class="small">的传记</span></div>
+        <div class="cover-ornament">◆ ◆ ◆</div>
+        <div class="cover-tagline">一些事，一些人。</div>
+        <div class="cover-author">熊川阳 著</div>
+      </div>
+      <div class="cover-back"></div>
+    </div>
+  </div>
+  <div class="cover-hint">点 击 封 面 打 开</div>
+</div>
 <div id="progress"></div>
 
 <header>
