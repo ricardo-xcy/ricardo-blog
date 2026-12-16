@@ -15,6 +15,9 @@
   var currentKind = "";
   var query = "";
   var currentSlug = "";
+  var navStack = [];
+  var lastHash = location.hash || "";
+  var goingBack = false;
 
   // ---- 主题 ----
   var themeBtn = document.getElementById("theme-btn");
@@ -154,6 +157,21 @@
   });
 
   // ---- 文章页 ----
+  function backLabel() {
+    var prev = navStack.length ? navStack[navStack.length - 1] : null;
+    if (prev === null) return "← 返回" + (currentPart || "");
+    var m = prev.match(/^#\/post\/(.+)$/);
+    if (m) {
+      var s = decodeURIComponent(m[1]);
+      for (var i = 0; i < allPosts.length; i++) {
+        if (allPosts[i].slug === s) return "← 返回「" + allPosts[i].title + "」";
+      }
+      return "← 返回上一页";
+    }
+    var p = prev.match(/^#\/part\/(.+)$/);
+    if (p) return "← 返回" + decodeURIComponent(p[1]);
+    return "← 返回首页";
+  }
   function showPost(slug) {
     fetch("posts/" + slug + ".html").then(function (r) {
       if (!r.ok) throw new Error("not found");
@@ -166,7 +184,7 @@
       currentSlug = slug;
       currentPart = post ? partOf(post) : "";
       document.getElementById("article-title").textContent = post ? post.title : slug;
-      document.getElementById("back-btn").textContent = "← 返回" + (currentPart || "");
+      document.getElementById("back-btn").textContent = backLabel();
 
       var bodyEl = document.getElementById("article-body");
       bodyEl.innerHTML = html;
@@ -256,6 +274,18 @@
     });
   }
   function route() {
+    var h = location.hash || "";
+    if (h !== lastHash) {
+      if (goingBack) {
+        goingBack = false;
+      } else if (navStack.length && navStack[navStack.length - 1] === h) {
+        navStack.pop();
+      } else {
+        navStack.push(lastHash);
+        if (navStack.length > 50) navStack.shift();
+      }
+      lastHash = h;
+    }
     var m = location.hash.match(/^#\/post\/(.+)$/);
     if (m) { showPost(decodeURIComponent(m[1])); return; }
     var s = location.hash.match(/^#\/part\/(.+)$/);
@@ -263,6 +293,14 @@
     showHome();
   }
   document.getElementById("back-btn").addEventListener("click", function () {
+    if (navStack.length) {
+      var target = navStack.pop();
+      if (target !== (location.hash || "")) {
+        goingBack = true;
+        location.hash = target;
+        return;
+      }
+    }
     location.hash = currentPart ? "#/part/" + encodeURIComponent(currentPart) : "";
   });
   document.getElementById("home-link").addEventListener("click", function (e) { e.preventDefault(); location.hash = ""; });
