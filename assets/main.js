@@ -388,3 +388,28 @@
       if (stats) stats.style.display = "none";
     }
   }, 4000);
+
+  // ---- 封面：点击翻开（每会话一次，深链直达文章时不挡）----
+  (function () {
+    var overlay = document.getElementById("cover-overlay");
+    if (!overlay) return;
+    var seen = false;
+    try { seen = sessionStorage.getItem("blog-cover-opened") === "1"; } catch (e) {}
+    if (seen || /^#\/(post|part)\//.test(location.hash || "")) {
+      overlay.style.display = "none";
+      return;
+    }
+    document.body.style.overflow = "hidden";
+    var opened = false;
+    overlay.addEventListener("click", function () {
+      if (opened) return;
+      opened = true;
+      try { sessionStorage.setItem("blog-cover-opened", "1"); } catch (e) {}
+      overlay.classList.add("opening");
+      setTimeout(function () { overlay.classList.add("gone"); }, 980);
+      setTimeout(function () {
+        overlay.style.display = "none";
+        document.body.style.overflow = "";
+      }, 1800);
+    });
+  })();
